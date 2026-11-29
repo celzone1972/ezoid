@@ -469,12 +469,37 @@ if (hargaSection && "IntersectionObserver" in window) {
 
 
 <script>
-// Mulai motto dari titik acak pada siklus fade 120 detik setiap kali halaman dibuka.
+// Tiga motto bergantian. Posisi awal animasi dibuat acak setiap halaman dibuka.
 document.addEventListener('DOMContentLoaded', function () {
   const motto = document.querySelector('.header-motto');
-  if (motto && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  if (!motto) return;
+
+  const mottos = [
+    'jangan tunda sampai besok apa yang dapat anda lakukan hari ini',
+    'tidak ada kata terlambat untuk belajar',
+    'terus belajar, terus berkembang, dan jangan pernah menyerah'
+  ];
+
+  function randomIndexExcept(currentIndex) {
+    let nextIndex = Math.floor(Math.random() * mottos.length);
+    while (mottos.length > 1 && nextIndex === currentIndex) {
+      nextIndex = Math.floor(Math.random() * mottos.length);
+    }
+    return nextIndex;
+  }
+
+  let currentIndex = Math.floor(Math.random() * mottos.length);
+  motto.textContent = mottos[currentIndex];
+
+  if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
     const randomStart = Math.random() * 120;
     motto.style.animationDelay = '-' + randomStart.toFixed(2) + 's';
+
+    // Ganti motto setiap satu siklus selesai, saat tulisan kembali memudar.
+    motto.addEventListener('animationiteration', function () {
+      currentIndex = randomIndexExcept(currentIndex);
+      motto.textContent = mottos[currentIndex];
+    });
   }
 });
 </script>
